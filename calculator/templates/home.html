@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Calcolatore Mutuo - Verifica la Sostenibilità{% endblock %}
+
+{% block content %}
+<div class="card mt-4 mb-4">
+    <div class="card-header text-center">
+        <h1 class="mb-0">
+            <i class="bi bi-calculator"></i> Calcolatore Mutuo
+        </h1>
+        <p class="mb-0 mt-2">Calcola la rata del tuo mutuo e verifica la sostenibilità rispetto al tuo stipendio</p>
+    </div>
+    <div class="card-body p-4">
+        <form method="post" class="needs-validation">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-wallet2 info-icon"></i> {{ form.stipendio_mensile.label }}
+                    </label>
+                    {{ form.stipendio_mensile }}
+                    {% if form.stipendio_mensile.errors %}
+                        <div class="text-danger small mt-1">{{ form.stipendio_mensile.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-cash-stack info-icon"></i> {{ form.capitale.label }}
+                    </label>
+                    {{ form.capitale }}
+                    {% if form.capitale.errors %}
+                        <div class="text-danger small mt-1">{{ form.capitale.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-percent info-icon"></i> {{ form.tasso_annuo.label }}
+                    </label>
+                    {{ form.tasso_annuo }}
+                    {% if form.tasso_annuo.errors %}
+                        <div class="text-danger small mt-1">{{ form.tasso_annuo.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-calendar-range info-icon"></i> {{ form.anni.label }}
+                    </label>
+                    {{ form.anni }}
+                    {% if form.anni.errors %}
+                        <div class="text-danger small mt-1">{{ form.anni.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-graph-up info-icon"></i> {{ form.percentuale_stipendio.label }}
+                    </label>
+                    {{ form.percentuale_stipendio }}
+                    <small class="text-muted d-block">{{ form.percentuale_stipendio.help_text }}</small>
+                    {% if form.percentuale_stipendio.errors %}
+                        <div class="text-danger small mt-1">{{ form.percentuale_stipendio.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-calculator-fill"></i> Calcola Rata
+                </button>
+            </div>
+        </form>
+        
+        {% if risultato %}
+        <hr class="my-4">
+        <div class="results mt-4">
+            <h3 class="text-center mb-4">
+                <i class="bi bi-clipboard-data"></i> Risultati del Calcolo
+            </h3>
+            
+            {% if risultato.sostenibile %}
+            <div class="alert alert-success d-flex align-items-center" role="alert">
+                <i class="bi bi-check-circle-fill me-2" style="font-size: 1.5rem;"></i>
+                <div>
+                    <strong>Mutuo Sostenibile!</strong> La rata mensile è inferiore al {{ risultato.percentuale_stipendio_limite }}% del tuo stipendio.
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-danger d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2" style="font-size: 1.5rem;"></i>
+                <div>
+                    <strong>Attenzione!</strong> La rata mensile supera il {{ risultato.percentuale_stipendio_limite }}% del tuo stipendio. Potrebbe essere difficile da sostenere.
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="row mt-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card result-card p-3">
+                        <div class="text-muted mb-1">
+                            <i class="bi bi-calendar-check"></i> Rata Mensile
+                        </div>
+                        <div class="result-value">€ {{ risultato.rata_mensile|floatformat:2 }}</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="card result-card p-3">
+                        <div class="text-muted mb-1">
+                            <i class="bi bi-hash"></i> Numero di Rate
+                        </div>
+                        <div class="result-value">{{ risultato.numero_rate }}</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="card result-card p-3">
+                        <div class="text-muted mb-1">
+                            <i class="bi bi-currency-euro"></i> Totale da Restituire
+                        </div>
+                        <div class="result-value">€ {{ risultato.totale_da_restituire|floatformat:2 }}</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="card result-card p-3">
+                        <div class="text-muted mb-1">
+                            <i class="bi bi-piggy-bank"></i> Interessi Totali
+                        </div>
+                        <div class="result-value text-warning">€ {{ risultato.interessi_totali|floatformat:2 }}</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="card result-card p-3">
+                        <div class="text-muted mb-1">
+                            <i class="bi bi-percent"></i> % della Rata sullo Stipendio
+                        </div>
+                        <div class="result-value {% if risultato.sostenibile %}text-success{% else %}text-danger{% endif %}">
+                            {{ risultato.percentuale_rata }}%
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="card result-card p-3">
+                        <div class="text-muted mb-1">
+                            <i class="bi bi-shield-check"></i> Rata Massima Consigliata
+                        </div>
+                        <div class="result-value text-info">€ {{ risultato.rata_massima_consigliata|floatformat:2 }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="alert alert-info mt-4">
+                <h5><i class="bi bi-info-circle"></i> Informazioni Utili</h5>
+                <ul class="mb-0">
+                    <li>Il calcolo è basato sulla formula del <strong>piano di ammortamento francese</strong></li>
+                    <li>La rata include sia capitale che interessi</li>
+                    <li>Le banche generalmente consigliano di non superare il 30-35% dello stipendio netto</li>
+                    <li>Ricorda di considerare anche le spese accessorie (assicurazione, perizia, etc.)</li>
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
