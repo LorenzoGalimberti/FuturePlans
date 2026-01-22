@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Spese{% endblock %}
+
+{% block content %}
+<div class="card mt-4 mb-4">
+    <div class="card-header text-center">
+        <h1 class="mb-0">
+            <i class="bi bi-wallet2"></i> Dashboard Spese
+        </h1>
+        <p class="mb-0 mt-2">Monitora le tue spese mensili e gestisci il budget</p>
+    </div>
+    <div class="card-body p-4">
+        
+        <!-- Azioni rapide -->
+        <div class="d-flex justify-content-between mb-4">
+            <div>
+                <a href="{% url 'spese:aggiungi_spesa' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Aggiungi Spesa
+                </a>
+                <a href="{% url 'spese:lista_categorie' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-tag"></i> Gestisci Categorie
+                </a>
+            </div>
+            <div>
+                <a href="{% url 'spese:lista_spese' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-list-ul"></i> Lista Completa
+                </a>
+                <a href="{% url 'calculator:home' %}" class="btn btn-outline-success">
+                    <i class="bi bi-calculator"></i> Calcolatore Mutuo
+                </a>
+            </div>
+        </div>
+        
+        <!-- Riepilogo totali -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card result-card p-3">
+                    <div class="text-muted mb-1">
+                        <i class="bi bi-currency-euro"></i> Totale Spese Mensili
+                    </div>
+                    <div class="result-value">€ {{ totale_mensile|floatformat:2 }}</div>
+                    <small class="text-muted">{{ numero_spese }} spese totali</small>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card result-card p-3">
+                    <div class="text-muted mb-1">
+                        <i class="bi bi-bookmark-check"></i> Spese Fisse
+                    </div>
+                    <div class="result-value text-danger">€ {{ totale_fisse|floatformat:2 }}</div>
+                    <small class="text-muted">Ricorrenti ogni mese</small>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card result-card p-3">
+                    <div class="text-muted mb-1">
+                        <i class="bi bi-shuffle"></i> Spese Variabili
+                    </div>
+                    <div class="result-value text-warning">€ {{ totale_variabili|floatformat:2 }}</div>
+                    <small class="text-muted">Occasionali/variabili</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Riepilogo per categoria -->
+        {% if categorie_con_totali %}
+        <hr class="my-4">
+        <h3 class="mb-3"><i class="bi bi-pie-chart"></i> Riepilogo per Categoria</h3>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Categoria</th>
+                        <th class="text-center">N° Spese</th>
+                        <th class="text-end">Totale Mensile</th>
+                        <th class="text-end">% sul Totale</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in categorie_con_totali %}
+                    <tr>
+                        <td>
+                            <i class="bi bi-tag-fill" style="color: #667eea;"></i>
+                            {% if item.categoria %}
+                                {{ item.categoria.nome }}
+                            {% else %}
+                                <em class="text-muted">Senza categoria</em>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-secondary">{{ item.numero_spese }}</span>
+                        </td>
+                        <td class="text-end">
+                            <strong>€ {{ item.totale|floatformat:2 }}</strong>
+                        </td>
+                        <td class="text-end">
+                            {% widthratio item.totale totale_mensile 100 %}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th>TOTALE</th>
+                        <th class="text-center">{{ numero_spese }}</th>
+                        <th class="text-end">€ {{ totale_mensile|floatformat:2 }}</th>
+                        <th class="text-end">100%</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle"></i> Non hai ancora aggiunto spese. 
+            <a href="{% url 'spese:aggiungi_spesa' %}" class="alert-link">Aggiungi la tua prima spesa</a>
+        </div>
+        {% endif %}
+        
+        <!-- Ultime spese aggiunte -->
+        {% if spese %}
+        <hr class="my-4">
+        <h3 class="mb-3"><i class="bi bi-clock-history"></i> Ultime Spese Aggiunte</h3>
+        
+        <div class="list-group">
+            {% for spesa in spese|slice:":5" %}
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">{{ spesa.nome }}</h6>
+                        <small class="text-muted">
+                            {% if spesa.categoria %}
+                                <i class="bi bi-tag"></i> {{ spesa.categoria.nome }} | 
+                            {% endif %}
+                            <i class="bi bi-arrow-repeat"></i> {{ spesa.get_frequenza_display }} | 
+                            <i class="bi bi-bookmark"></i> {{ spesa.get_tipo_display }}
+                        </small>
+                    </div>
+                    <div class="text-end">
+                        <strong class="text-primary">€ {{ spesa.importo|floatformat:2 }}</strong>
+                        <br>
+                        <small class="text-muted">Mensile: € {{ spesa.importo_mensile|floatformat:2 }}</small>
+                        <div class="mt-1">
+                            <a href="{% url 'spese:modifica_spesa' spesa.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'spese:elimina_spesa' spesa.pk %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if spese.count > 5 %}
+        <div class="text-center mt-3">
+            <a href="{% url 'spese:lista_spese' %}" class="btn btn-outline-primary">
+                Vedi tutte le spese <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% endif %}
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

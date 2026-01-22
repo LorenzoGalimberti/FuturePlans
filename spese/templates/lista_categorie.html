@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestione Categorie{% endblock %}
+
+{% block content %}
+<div class="card mt-4 mb-4">
+    <div class="card-header text-center">
+        <h1 class="mb-0">
+            <i class="bi bi-tags"></i> Gestione Categorie
+        </h1>
+        <p class="mb-0 mt-2">Organizza le tue spese per categoria</p>
+    </div>
+    <div class="card-body p-4">
+        
+        <div class="d-flex justify-content-between mb-4">
+            <div>
+                <a href="{% url 'spese:aggiungi_categoria' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Aggiungi Categoria
+                </a>
+            </div>
+            <div>
+                <a href="{% url 'spese:dashboard_spese' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-house"></i> Dashboard
+                </a>
+            </div>
+        </div>
+        
+        {% if categorie %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nome</th>
+                        <th>Descrizione</th>
+                        <th class="text-center">N° Spese</th>
+                        <th class="text-center">Tipo</th>
+                        <th class="text-center">Azioni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for categoria in categorie %}
+                    <tr>
+                        <td>
+                            <strong><i class="bi bi-tag-fill" style="color: #667eea;"></i> {{ categoria.nome }}</strong>
+                        </td>
+                        <td>
+                            {% if categoria.descrizione %}
+                                {{ categoria.descrizione|truncatewords:15 }}
+                            {% else %}
+                                <em class="text-muted">Nessuna descrizione</em>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-secondary">{{ categoria.numero_spese }}</span>
+                        </td>
+                        <td class="text-center">
+                            {% if categoria.predefinita %}
+                                <span class="badge bg-success">Predefinita</span>
+                            {% else %}
+                                <span class="badge bg-info">Personalizzata</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if not categoria.predefinita %}
+                            <a href="{% url 'spese:modifica_categoria' categoria.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'spese:elimina_categoria' categoria.pk %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% else %}
+                            <span class="text-muted small">
+                                <i class="bi bi-lock"></i> Protetta
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <h6><i class="bi bi-info-circle"></i> Informazioni</h6>
+            <ul class="mb-0">
+                <li>Le categorie <strong>predefinite</strong> non possono essere modificate o eliminate</li>
+                <li>Puoi creare categorie <strong>personalizzate</strong> per organizzare meglio le tue spese</li>
+                <li>Eliminando una categoria, le spese associate rimarranno senza categoria</li>
+            </ul>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> Non ci sono categorie disponibili. 
+            <a href="{% url 'spese:aggiungi_categoria' %}" class="alert-link">Crea la tua prima categoria</a>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

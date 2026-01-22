@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Elimina Categoria{% endblock %}
+
+{% block content %}
+<div class="card mt-4 mb-4">
+    <div class="card-header text-center bg-danger text-white">
+        <h1 class="mb-0">
+            <i class="bi bi-exclamation-triangle"></i> Conferma Eliminazione
+        </h1>
+    </div>
+    <div class="card-body p-4">
+        
+        <div class="alert alert-danger">
+            <h5><i class="bi bi-exclamation-circle"></i> Attenzione!</h5>
+            <p class="mb-0">Stai per eliminare la categoria <strong>"{{ categoria.nome }}"</strong>. Questa azione è irreversibile.</p>
+        </div>
+        
+        <div class="card bg-light p-3 mb-4">
+            <h6>Dettagli categoria:</h6>
+            <ul class="mb-0">
+                <li><strong>Nome:</strong> {{ categoria.nome }}</li>
+                {% if categoria.descrizione %}
+                <li><strong>Descrizione:</strong> {{ categoria.descrizione }}</li>
+                {% endif %}
+                <li><strong>Spese associate:</strong> {{ categoria.spese.count }}</li>
+            </ul>
+        </div>
+        
+        {% if categoria.spese.count > 0 %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> 
+            <strong>Nota:</strong> Ci sono {{ categoria.spese.count }} spese associate a questa categoria. 
+            Dopo l'eliminazione, queste spese rimarranno senza categoria.
+        </div>
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="text-center">
+                <button type="submit" class="btn btn-danger btn-lg">
+                    <i class="bi bi-trash"></i> Sì, Elimina
+                </button>
+                <a href="{% url 'spese:lista_categorie' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-x-circle"></i> Annulla
+                </a>
+            </div>
+        </form>
+        
+    </div>
+</div>
+{% endblock %}

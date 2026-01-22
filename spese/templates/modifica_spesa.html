@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifica Spesa{% endblock %}
+
+{% block content %}
+<div class="card mt-4 mb-4">
+    <div class="card-header text-center">
+        <h1 class="mb-0">
+            <i class="bi bi-pencil-square"></i> Modifica Spesa
+        </h1>
+        <p class="mb-0 mt-2">{{ spesa.nome }}</p>
+    </div>
+    <div class="card-body p-4">
+        
+        <form method="post" class="needs-validation">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-pencil info-icon"></i> {{ form.nome.label }}
+                    </label>
+                    {{ form.nome }}
+                    {% if form.nome.errors %}
+                        <div class="text-danger small mt-1">{{ form.nome.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-tag info-icon"></i> {{ form.categoria.label }}
+                    </label>
+                    {{ form.categoria }}
+                    {% if form.categoria.errors %}
+                        <div class="text-danger small mt-1">{{ form.categoria.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-currency-euro info-icon"></i> {{ form.importo.label }}
+                    </label>
+                    {{ form.importo }}
+                    {% if form.importo.errors %}
+                        <div class="text-danger small mt-1">{{ form.importo.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-arrow-repeat info-icon"></i> {{ form.frequenza.label }}
+                    </label>
+                    {{ form.frequenza }}
+                    {% if form.frequenza.errors %}
+                        <div class="text-danger small mt-1">{{ form.frequenza.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-bookmark info-icon"></i> {{ form.tipo.label }}
+                    </label>
+                    {{ form.tipo }}
+                    {% if form.tipo.errors %}
+                        <div class="text-danger small mt-1">{{ form.tipo.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-calendar info-icon"></i> {{ form.data_pagamento.label }}
+                    </label>
+                    {{ form.data_pagamento }}
+                    <small class="text-muted d-block">Opzionale</small>
+                    {% if form.data_pagamento.errors %}
+                        <div class="text-danger small mt-1">{{ form.data_pagamento.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">
+                    <i class="bi bi-journal-text info-icon"></i> {{ form.note.label }}
+                </label>
+                {{ form.note }}
+                {% if form.note.errors %}
+                    <div class="text-danger small mt-1">{{ form.note.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-circle"></i> Salva Modifiche
+                </button>
+                <a href="{% url 'spese:dashboard_spese' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-x-circle"></i> Annulla
+                </a>
+            </div>
+        </form>
+        
+    </div>
+</div>
+{% endblock %}

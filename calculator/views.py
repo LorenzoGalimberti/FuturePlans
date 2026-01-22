@@ -34,6 +34,13 @@ def calcola_rata(capitale, tasso_mensile, numero_rate):
 def home(request):
     risultato = None
     
+    # Importa qui per evitare errori circolari
+    try:
+        from spese.models import Spesa
+        spese_disponibili = True
+    except:
+        spese_disponibili = False
+    
     if request.method == 'POST':
         form = MutuoForm(request.POST)
         if form.is_valid():
@@ -64,6 +71,22 @@ def home(request):
             rata_massima_consigliata = stipendio_mensile * percentuale_stipendio / Decimal('100')
             sostenibile = rata_mensile <= rata_massima_consigliata
             
+            # Calcola totale spese se disponibile
+            totale_spese_mensili = Decimal('0.00')
+            if spese_disponibili:
+                try:
+                    spese = Spesa.objects.all()
+                    totale_spese_mensili = sum([spesa.importo_mensile() for spesa in spese])
+                except:
+                    pass
+            
+            # Calcola residuo mensile (stipendio - rata - spese)
+            residuo_mensile = stipendio_mensile - rata_mensile - totale_spese_mensili
+            percentuale_residuo = (residuo_mensile / stipendio_mensile * Decimal('100')).quantize(Decimal('0.01'))
+            
+            # Verifica sostenibilità considerando anche le spese
+            sostenibile_con_spese = residuo_mensile >= (stipendio_mensile * Decimal('0.20'))  # Almeno 20% di margine
+            
             risultato = {
                 'rata_mensile': rata_mensile,
                 'numero_rate': numero_rate,
@@ -74,11 +97,31 @@ def home(request):
                 'rata_massima_consigliata': rata_massima_consigliata,
                 'stipendio_mensile': stipendio_mensile,
                 'percentuale_stipendio_limite': percentuale_stipendio,
+                'totale_spese_mensili': totale_spese_mensili,
+                'residuo_mensile': residuo_mensile,
+                'percentuale_residuo': percentuale_residuo,
+                'sostenibile_con_spese': sostenibile_con_spese,
+                'spese_disponibili': spese_disponibili,
             }
     else:
         form = MutuoForm()
     
+    # Passa le informazioni sulle spese anche quando non c'è un risultato
+    totale_spese_info = Decimal('0.00')
+    numero_spese = 0
+    if spese_disponibili:
+        try:
+            from spese.models import Spesa
+            spese = Spesa.objects.all()
+            totale_spese_info = sum([spesa.importo_mensile() for spesa in spese])
+            numero_spese = spese.count()
+        except:
+            pass
+    
     return render(request, 'home.html', {
         'form': form,
-        'risultato': risultato
+        'risultato': risultato,
+        'spese_disponibili': spese_disponibili,
+        'totale_spese_info': totale_spese_info,
+        'numero_spese': numero_spese,
     })

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Aggiungi Categoria{% endblock %}
+
+{% block content %}
+<div class="card mt-4 mb-4">
+    <div class="card-header text-center">
+        <h1 class="mb-0">
+            <i class="bi bi-plus-circle"></i> Aggiungi Nuova Categoria
+        </h1>
+    </div>
+    <div class="card-body p-4">
+        
+        <form method="post" class="needs-validation">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label">
+                    <i class="bi bi-tag info-icon"></i> {{ form.nome.label }}
+                </label>
+                {{ form.nome }}
+                {% if form.nome.errors %}
+                    <div class="text-danger small mt-1">{{ form.nome.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">
+                    <i class="bi bi-journal-text info-icon"></i> {{ form.descrizione.label }}
+                </label>
+                {{ form.descrizione }}
+                <small class="text-muted d-block">Opzionale</small>
+                {% if form.descrizione.errors %}
+                    <div class="text-danger small mt-1">{{ form.descrizione.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-circle"></i> Salva Categoria
+                </button>
+                <a href="{% url 'spese:lista_categorie' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-x-circle"></i> Annulla
+                </a>
+            </div>
+        </form>
+        
+    </div>
+</div>
+{% endblock %}
